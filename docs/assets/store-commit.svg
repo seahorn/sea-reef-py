@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 450" width="920" height="450" role="img" aria-labelledby="sc-t sc-d">
+  <title id="sc-t">Append-only atomic write pipeline and on-disk store layout</title>
+  <desc id="sc-d">Shows how sea-reef stages bytes or canonical JSON into tmp/ with fsync, computes the SHA-256 digest, links objects immutably via atomic os.link into objects/, writes zero-byte index markers, and verifies everything on read and lint.</desc>
+  <defs>
+    <marker id="sc-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1b6d8a"/>
+    </marker>
+    <marker id="sc-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="919" height="449" rx="10" fill="#ffffff" stroke="#c8c8c8"/>
+
+  <!-- Left panel: Write & Commit Pipeline -->
+  <rect x="16" y="16" width="494" height="376" rx="8" fill="#f7f7f7"/>
+  <text x="263" y="40" font-size="14" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif">Atomic Staging &amp; Commit Pipeline</text>
+
+  <!-- Step 1 -->
+  <rect x="34" y="56" width="458" height="58" rx="6" fill="#ececec" stroke="#555555" stroke-width="1.5"/>
+  <rect x="46" y="66" width="150" height="20" rx="10" fill="#1b6d8a"/>
+  <text x="121" y="80" font-size="10.5" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">add · derive · run</text>
+  <text x="208" y="80" font-size="12.5" font-weight="bold" fill="#1f2937" font-family="'DejaVu Sans', Arial, 'Noto Color Emoji', sans-serif">📄 1. Encode Payload</text>
+  <text x="46" y="102" font-size="11.5" fill="#374151" font-family="'DejaVu Sans', Arial, sans-serif">Raw goal bytes or canonical JSON (sorted ASCII keys, int64, LF)</text>
+
+  <!-- Step 2 -->
+  <rect x="34" y="132" width="458" height="60" rx="6" fill="#e6f2f6" stroke="#1b6d8a" stroke-width="1.5"/>
+  <text x="46" y="155" font-size="12.5" font-weight="bold" fill="#134e63" font-family="'DejaVu Sans', Arial, sans-serif">2. Stage in tmp/ + fsync + SHA-256</text>
+  <text x="46" y="176" font-size="11.5" fill="#1f2937" font-family="'DejaVu Sans', Arial, sans-serif">Hash exact stored bytes; never re-encode or rewrite existing objects</text>
+  <line x1="263" y1="114" x2="263" y2="131" stroke="#1b6d8a" stroke-width="1.8" marker-end="url(#sc-teal)"/>
+
+  <!-- Step 3 -->
+  <rect x="34" y="210" width="458" height="72" rx="6" fill="#e6f2f6" stroke="#1b6d8a" stroke-width="1.6"/>
+  <text x="46" y="233" font-size="12.5" font-weight="bold" fill="#134e63" font-family="'DejaVu Sans', Arial, 'Noto Color Emoji', sans-serif">🪸 3. Atomic os.link Commit</text>
+  <text x="46" y="253" font-size="11.5" fill="#1f2937" font-family="'DejaVu Sans', Arial, sans-serif">Link immutable object into objects/&lt;sha&gt; (reuse if identical bytes)</text>
+  <text x="46" y="270" font-size="11" fill="#475569" font-family="'DejaVu Sans', Arial, sans-serif">Crash in tmp/ leaves objects/ untouched; EEXIST verifies equality</text>
+  <line x1="263" y1="192" x2="263" y2="209" stroke="#1b6d8a" stroke-width="1.8" marker-end="url(#sc-teal)"/>
+
+  <!-- Step 4 -->
+  <rect x="34" y="300" width="458" height="74" rx="6" fill="#f3e8fb" stroke="#6a2c91" stroke-width="2"/>
+  <rect x="46" y="310" width="126" height="22" rx="11" fill="#1b6d8a"/>
+  <text x="109" y="325" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">sea-reef lint</text>
+  <text x="184" y="325" font-size="12.5" font-weight="bold" fill="#4c1d95" font-family="'DejaVu Sans', Arial, 'Noto Color Emoji', sans-serif">🤖 Read-Time Integrity Checks</text>
+  <text x="46" y="347" font-size="11.5" fill="#1f2937" font-family="'DejaVu Sans', Arial, sans-serif">Every read re-checks stored SHA-256, canonical JSON, zero-byte</text>
+  <text x="46" y="364" font-size="11.5" fill="#1f2937" font-family="'DejaVu Sans', Arial, sans-serif">markers, and DAG reachability (flags corruption immediately)</text>
+  <line x1="263" y1="282" x2="263" y2="299" stroke="#334155" stroke-width="1.6" marker-end="url(#sc-dark)"/>
+
+  <!-- Right panel: On-Disk Store Layout -->
+  <rect x="526" y="16" width="378" height="376" rx="8" fill="#f0f7fa"/>
+  <text x="715" y="40" font-size="14" font-weight="bold" fill="#134e63" text-anchor="middle" font-family="'DejaVu Sans', Arial, 'Noto Color Emoji', sans-serif">🪸 Store Layout (&lt;store&gt;/)</text>
+
+  <rect x="542" y="56" width="346" height="58" rx="6" fill="#ffffff" stroke="#1b6d8a" stroke-width="1.4"/>
+  <text x="556" y="79" font-size="12.5" font-weight="bold" fill="#134e63" font-family="'DejaVu Sans Mono', Consolas, monospace">format   &amp;   tmp/</text>
+  <text x="556" y="99" font-size="11.5" fill="#475569" font-family="'DejaVu Sans', Arial, sans-serif">Store version ("1") and crash-safe staging</text>
+
+  <rect x="542" y="128" width="346" height="84" rx="6" fill="#e6f2f6" stroke="#1b6d8a" stroke-width="1.8"/>
+  <text x="556" y="152" font-size="13" font-weight="bold" fill="#134e63" font-family="'DejaVu Sans Mono', Consolas, monospace">objects/&lt;64-hex-sha&gt;</text>
+  <text x="556" y="174" font-size="11.5" fill="#1f2937" font-family="'DejaVu Sans', Arial, sans-serif">• Raw goal &amp; subgoal bytes</text>
+  <text x="556" y="193" font-size="11.5" fill="#1f2937" font-family="'DejaVu Sans', Arial, sans-serif">• Canonical JSON: derivation, record, retire</text>
+
+  <rect x="542" y="228" width="346" height="146" rx="6" fill="#ffffff" stroke="#1b6d8a" stroke-width="1.5"/>
+  <text x="556" y="252" font-size="12.5" font-weight="bold" fill="#134e63" font-family="'DejaVu Sans', Arial, sans-serif">Zero-Byte Index Markers</text>
+  <text x="556" y="276" font-size="11.5" fill="#1e293b" font-family="'DejaVu Sans Mono', Consolas, monospace">names/&lt;name&gt;/&lt;goal_sha&gt;</text>
+  <text x="556" y="298" font-size="11.5" fill="#1e293b" font-family="'DejaVu Sans Mono', Consolas, monospace">retires/&lt;name&gt;/&lt;retire_sha&gt;</text>
+  <text x="556" y="320" font-size="11.5" fill="#1e293b" font-family="'DejaVu Sans Mono', Consolas, monospace">by-goal/&lt;goal_sha&gt;/&lt;edge_sha&gt;</text>
+  <text x="556" y="342" font-size="11.5" fill="#1e293b" font-family="'DejaVu Sans Mono', Consolas, monospace">records/&lt;record_sha&gt;</text>
+  <text x="556" y="362" font-size="10.5" fill="#64748b" font-family="'DejaVu Sans', Arial, sans-serif">All markers stay 0 bytes; never rewritten or deleted</text>
+
+  <!-- Cross-arrows from staging steps into layout boxes -->
+  <line x1="492" y1="162" x2="541" y2="88" stroke="#1b6d8a" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#sc-teal)"/>
+  <line x1="492" y1="240" x2="541" y2="170" stroke="#1b6d8a" stroke-width="1.8" marker-end="url(#sc-teal)"/>
+  <line x1="492" y1="256" x2="541" y2="288" stroke="#1b6d8a" stroke-width="1.6" marker-end="url(#sc-teal)"/>
+
+  <!-- Legend -->
+  <rect x="16" y="404" width="888" height="32" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="30" y="424" font-size="11.5" fill="#334155" font-family="'DejaVu Sans', Arial, 'Noto Color Emoji', sans-serif">📄 Input bytes / JSON   ·   🪸 Append-only storage   ·   Teal pills: sea-reef commands   ·   🤖 Read-time &amp; lint verification</text>
+</svg>

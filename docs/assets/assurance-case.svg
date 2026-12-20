@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 490" width="920" height="490" role="img" aria-labelledby="ac-t ac-d">
+  <title id="ac-t">Assurance case graph for div-mono in sea-reef</title>
+  <desc id="ac-d">Shows how top-level claim div-mono splits through a lemma-split derivation into lemma.div_mono (proven unconditionally by Bitwuzla) and main (proven by Z3 under lemma-obligations and supported by sea-run-fuzz evidence), allowing the derivation to discharge lemma-obligations.</desc>
+  <defs>
+    <marker id="ac-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <marker id="ac-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1b6d8a"/>
+    </marker>
+    <marker id="ac-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1b5e20"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="919" height="489" rx="10" fill="#ffffff" stroke="#c8c8c8"/>
+
+  <!-- Left GSN role column -->
+  <rect x="16" y="14" width="166" height="416" rx="8" fill="#f8fafc"/>
+  <text x="99" y="38" font-size="13" font-weight="bold" fill="#475569" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif">Assurance Role</text>
+  <text x="99" y="76" font-size="12.5" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="'DejaVu Sans', Arial, 'Noto Color Emoji', sans-serif">🎯 Top-Level Claim</text>
+  <text x="99" y="93" font-size="11" fill="#64748b" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif">Goal Artifact</text>
+
+  <text x="99" y="160" font-size="12.5" font-weight="bold" fill="#134e63" text-anchor="middle" font-family="'DejaVu Sans', Arial, 'Noto Color Emoji', sans-serif">🔀 Strategy</text>
+  <text x="99" y="177" font-size="11" fill="#64748b" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif">Derivation Edge</text>
+
+  <text x="99" y="252" font-size="12.5" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="'DejaVu Sans', Arial, 'Noto Color Emoji', sans-serif">📄 Subgoals</text>
+  <text x="99" y="269" font-size="11" fill="#64748b" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif">Part Artifacts</text>
+
+  <text x="99" y="352" font-size="12.5" font-weight="bold" fill="#8a5a00" text-anchor="middle" font-family="'DejaVu Sans', Arial, 'Noto Color Emoji', sans-serif">📋 Evidence</text>
+  <text x="99" y="369" font-size="11" fill="#64748b" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif">Tool / Manual Runs</text>
+
+  <!-- Subtle horizontal bands -->
+  <line x1="16" y1="120" x2="904" y2="120" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+  <line x1="16" y1="208" x2="904" y2="208" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+  <line x1="16" y1="306" x2="904" y2="306" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+
+  <!-- Top Goal -->
+  <rect x="330" y="42" width="420" height="62" rx="8" fill="#ececec" stroke="#475569" stroke-width="1.8"/>
+  <text x="540" y="64" font-size="13.5" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="'DejaVu Sans', Arial, 'Noto Color Emoji', sans-serif">🎯 Goal: div-mono (div-mono.mlir)</text>
+  <rect x="424" y="74" width="232" height="20" rx="10" fill="#1b5e20"/>
+  <text x="540" y="88" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">✓ status: claim-holds (exit 0)</text>
+
+  <!-- Strategy / Derivation -->
+  <rect x="272" y="132" width="536" height="62" rx="8" fill="#e6f2f6" stroke="#1b6d8a" stroke-width="1.8"/>
+  <rect x="284" y="141" width="122" height="22" rx="11" fill="#1b6d8a"/>
+  <text x="345" y="156" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">sea-reef split</text>
+  <text x="418" y="156" font-size="12.5" font-weight="bold" fill="#134e63" font-family="'DejaVu Sans Mono', Consolas, monospace">🔀 lemma-split · support=exact</text>
+  <rect x="418" y="166" width="236" height="20" rx="10" fill="#1b5e20"/>
+  <text x="536" y="180" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">✓ discharges=[lemma-obligations]</text>
+  <line x1="540" y1="104" x2="540" y2="131" stroke="#1b6d8a" stroke-width="1.8" marker-end="url(#ac-teal)"/>
+
+  <!-- Subgoals -->
+  <rect x="210" y="226" width="276" height="62" rx="8" fill="#ececec" stroke="#475569" stroke-width="1.6"/>
+  <text x="348" y="249" font-size="13" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">📄 div-mono/lemma.div_mono</text>
+  <text x="348" y="271" font-size="11.5" fill="#475569" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif">Standalone lemma obligation</text>
+
+  <rect x="532" y="226" width="320" height="62" rx="8" fill="#ececec" stroke="#475569" stroke-width="1.6"/>
+  <text x="692" y="249" font-size="13" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">📄 div-mono/main</text>
+  <text x="692" y="271" font-size="11.5" fill="#475569" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif">Caller proof assuming lemma contract</text>
+
+  <path d="M440,194 L440,210 L348,210 L348,225" fill="none" stroke="#1b6d8a" stroke-width="1.6" marker-end="url(#ac-teal)"/>
+  <path d="M620,194 L620,210 L692,210 L692,225" fill="none" stroke="#1b6d8a" stroke-width="1.6" marker-end="url(#ac-teal)"/>
+
+  <!-- Evidence Leaf 1: Bitwuzla -->
+  <rect x="200" y="324" width="248" height="90" rx="8" fill="#fff4d6" stroke="#8a5a00" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <rect x="212" y="334" width="100" height="20" rx="10" fill="#1b6d8a"/>
+  <text x="262" y="348" font-size="10.5" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">sea-reef run</text>
+  <text x="322" y="348" font-size="12" font-weight="bold" fill="#713f12" font-family="'DejaVu Sans Mono', Consolas, monospace">⚙️ sea-vc</text>
+  <text x="212" y="372" font-size="11.5" fill="#713f12" font-family="'DejaVu Sans Mono', Consolas, monospace">--lower --solver=bitwuzla</text>
+  <rect x="212" y="384" width="176" height="20" rx="10" fill="#1b5e20"/>
+  <text x="300" y="398" font-size="10.5" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">✓ claim-holds · under=[]</text>
+  <line x1="324" y1="288" x2="324" y2="323" stroke="#334155" stroke-width="1.6" marker-end="url(#ac-dark)"/>
+
+  <!-- Evidence Leaf 2: z3 -->
+  <rect x="468" y="324" width="244" height="90" rx="8" fill="#fff4d6" stroke="#8a5a00" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <rect x="480" y="334" width="100" height="20" rx="10" fill="#1b6d8a"/>
+  <text x="530" y="348" font-size="10.5" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">sea-reef run</text>
+  <text x="590" y="348" font-size="12" font-weight="bold" fill="#713f12" font-family="'DejaVu Sans Mono', Consolas, monospace">⚙️ sea-vc</text>
+  <text x="480" y="372" font-size="11.5" fill="#713f12" font-family="'DejaVu Sans Mono', Consolas, monospace">--lower --solver=z3</text>
+  <rect x="480" y="384" width="220" height="20" rx="10" fill="#fef3c7" stroke="#8a5a00" stroke-width="1.2"/>
+  <text x="590" y="398" font-size="10.5" font-weight="bold" fill="#8a5a00" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">⚠ under=[lemma-obligations]</text>
+  <path d="M630,288 L630,308 L590,308 L590,323" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#ac-dark)"/>
+
+  <!-- Evidence Leaf 3: fuzz -->
+  <rect x="724" y="324" width="176" height="90" rx="8" fill="#fff4d6" stroke="#8a5a00" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <rect x="736" y="334" width="100" height="20" rx="10" fill="#1b6d8a"/>
+  <text x="786" y="348" font-size="10.5" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">sea-reef run</text>
+  <text x="736" y="372" font-size="11.5" font-weight="bold" fill="#713f12" font-family="'DejaVu Sans Mono', Consolas, monospace">⚙️ sea-run-fuzz</text>
+  <rect x="736" y="384" width="108" height="20" rx="10" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.2"/>
+  <text x="790" y="398" font-size="10.5" font-weight="bold" fill="#0369a1" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">📋 evidence</text>
+  <path d="M750,288 L750,308 L812,308 L812,323" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#ac-dark)"/>
+
+  <!-- Highlight arc showing assumption discharged at derivation -->
+  <path d="M510,324 L510,195" fill="none" stroke="#1b5e20" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#ac-green)"/>
+
+  <!-- Legend bar -->
+  <rect x="16" y="442" width="888" height="34" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="30" y="463" font-size="11.5" fill="#334155" font-family="'DejaVu Sans', Arial, 'Noto Color Emoji', sans-serif">🎯 Claim   ·   🔀 Split strategy   ·   📄 Goal artifact   ·   ⚙️ Untrusted tool run   ·   ✓ Satisfied / Discharged   ·   ⚠ Open assumption</text>
+</svg>

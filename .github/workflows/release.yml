@@ -1,0 +1,170 @@
+# Build, test, and publish a GitHub Release when a v* tag is pushed or
+# dispatched manually with `-f tag=vX.Y.Z`. Does not publish to PyPI or any
+# external package index.
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing git tag to publish as a GitHub Release (e.g. v0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Validate tag and package version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.]+)?$ ]]; then
+            echo "error: invalid release tag: $TAG" >&2
+            exit 1
+          fi
+          if ! git rev-parse --verify --quiet "refs/tags/$TAG" >/dev/null; then
+            echo "error: tag $TAG does not exist" >&2
+            exit 1
+          fi
+          version=$(python3 -c 'import pathlib, tomllib; print(tomllib.loads(pathlib.Path("pyproject.toml").read_text(encoding="utf-8"))["project"]["version"])')
+          expected="${TAG#v}"
+          if [ "$version" != "$expected" ]; then
+            echo "error: pyproject.toml version ($version) does not match tag ($expected)" >&2
+            exit 1
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "error: release $TAG already exists" >&2
+            exit 1
+          fi
+      - name: Sync locked dev dependencies
+        run: uv sync --locked
+      - name: Run unit tests
+        run: uv run --no-sync pytest -v
+      - name: Build wheel, sdist, checksums, and smoke-test wheel
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          uv build --out-dir "$RUNNER_TEMP/dist"
+          shopt -s nullglob
+          wheels=("$RUNNER_TEMP/dist"/*.whl)
+          sdists=("$RUNNER_TEMP/dist"/*.tar.gz)
+          if [ "${#wheels[@]}" -ne 1 ] || [ "${#sdists[@]}" -ne 1 ]; then
+            echo "error: expected one wheel and one sdist in $RUNNER_TEMP/dist" >&2
+            ls -la "$RUNNER_TEMP/dist" >&2
+            exit 1
+          fi
+          (
+            cd "$RUNNER_TEMP/dist"
+            wheel=$(basename -- "${wheels[0]}")
+            sdist=$(basename -- "${sdists[0]}")
+            sha256sum "$wheel" "$sdist" > SHA256SUMS
+            sha256sum --check SHA256SUMS
+          )
+          uv venv "$RUNNER_TEMP/smoke-venv"
+          uv pip install --python "$RUNNER_TEMP/smoke-venv/bin/python" "${wheels[0]}"
+          (
+            cd "$RUNNER_TEMP"
+            got=$("$RUNNER_TEMP/smoke-venv/bin/sea-reef" --version)
+            want="sea-reef ${TAG#v}"
+            if [ "$got" != "$want" ]; then
+              echo "error: unexpected --version output: $got (want $want)" >&2
+              exit 1
+            fi
+            "$RUNNER_TEMP/smoke-venv/bin/sea-reef" --agent > /dev/null
+            "$RUNNER_TEMP/smoke-venv/bin/sea-reef" --agent=workflow > /dev/null
+          )
+      - name: Prepare release notes from CHANGELOG.md
+        id: notes
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          python3 - "$TAG" "$REPO" "$RUNNER_TEMP/release-notes.md" "$GITHUB_OUTPUT" <<'PY'
+          import pathlib
+          import sys
+
+          tag, repo, out_file, gh_output = sys.argv[1:5]
+          version = tag.removeprefix("v")
+          changelog_path = pathlib.Path("CHANGELOG.md")
+          section: list[str] = []
+          if changelog_path.is_file():
+              in_section = False
+              for line in changelog_path.read_text(encoding="utf-8").splitlines():
+                  if line.startswith(f"## [{version}]"):
+                      in_section = True
+                      continue
+                  if in_section and line.startswith("## ["):
+                      break
+                  if in_section:
+                      section.append(line)
+
+          body = "\n".join(section).strip()
+          if body:
+              install_block = "\n".join([
+                  "### Install",
+                  "",
+                  "```bash",
+                  f'uv tool install "git+https://github.com/{repo}@{tag}"',
+                  "# or",
+                  f'pip install "git+https://github.com/{repo}@{tag}"',
+                  "```",
+                  "",
+                  "Wheel (`.whl`), source archive (`.tar.gz`), and `SHA256SUMS` are attached to this release.",
+              ])
+              pathlib.Path(out_file).write_text(f"{body}\n\n{install_block}\n", encoding="utf-8")
+              has_notes = "true"
+          else:
+              has_notes = "false"
+
+          with pathlib.Path(gh_output).open("a", encoding="utf-8") as f:
+              f.write(f"has_notes={has_notes}\n")
+          PY
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+          HAS_NOTES: ${{ steps.notes.outputs.has_notes }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          wheels=("$RUNNER_TEMP/dist"/*.whl)
+          sdists=("$RUNNER_TEMP/dist"/*.tar.gz)
+          flags=(--verify-tag --title "sea-reef ${TAG#v}")
+          if [[ "$TAG" == *-* ]]; then
+            flags+=(--prerelease)
+          else
+            flags+=(--latest)
+          fi
+          if [ "$HAS_NOTES" = "true" ]; then
+            flags+=(--notes-file "$RUNNER_TEMP/release-notes.md")
+          else
+            flags+=(--generate-notes)
+          fi
+          gh release create "$TAG" "${wheels[0]}" "${sdists[0]}" "$RUNNER_TEMP/dist/SHA256SUMS" "${flags[@]}"

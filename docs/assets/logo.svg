@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <title>sea-reef</title>
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c86ad"/>
+      <stop offset="1" stop-color="#0a2f45"/>
+    </linearGradient>
+    <clipPath id="disc"><circle cx="100" cy="100" r="96"/></clipPath>
+  </defs>
+  <circle cx="100" cy="100" r="96" fill="#12597a"/>
+  <circle cx="100" cy="100" r="96" fill="url(#sea)"/>
+  <g clip-path="url(#disc)">
+    <!-- background violet reef fan -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.88">
+      <path d="M98 176 L 98 148 M98 158 C 90 150, 84 146, 82 138 M98 156 C 107 148, 114 144, 116 135" stroke="#533d94" stroke-width="8"/>
+      <path d="M98 176 L 98 148 M98 158 C 90 150, 84 146, 82 138 M98 156 C 107 148, 114 144, 116 135" stroke="#8b74d6" stroke-width="4.5"/>
+    </g>
+    <!-- coral reef: warm left branching coral (derivation tree silhouette) -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M48 178 L 48 138 C 48 125, 36 116, 33 98" stroke="#b83d3d" stroke-width="11"/>
+      <path d="M48 142 C 50 128, 61 120, 63 108" stroke="#b83d3d" stroke-width="8.5"/>
+      <path d="M39 118 C 30 114, 24 108, 21 98" stroke="#b83d3d" stroke-width="7"/>
+      <path d="M48 178 L 48 138 C 48 125, 36 116, 33 98" stroke="#f26d6d" stroke-width="7"/>
+      <path d="M48 142 C 50 128, 61 120, 63 108" stroke="#f26d6d" stroke-width="5"/>
+      <path d="M39 118 C 30 114, 24 108, 21 98" stroke="#f26d6d" stroke-width="4"/>
+    </g>
+    <!-- coral reef: right seafoam fan coral -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M150 178 L 150 138 C 150 124, 163 114, 167 96" stroke="#197a68" stroke-width="11"/>
+      <path d="M150 142 C 146 127, 136 120, 134 108" stroke="#197a68" stroke-width="8.5"/>
+      <path d="M161 118 C 170 114, 175 108, 178 99" stroke="#197a68" stroke-width="7"/>
+      <path d="M150 178 L 150 138 C 150 124, 163 114, 167 96" stroke="#34c4a8" stroke-width="7"/>
+      <path d="M150 142 C 146 127, 136 120, 134 108" stroke="#34c4a8" stroke-width="5"/>
+      <path d="M161 118 C 170 114, 175 108, 178 99" stroke="#34c4a8" stroke-width="4"/>
+    </g>
+    <!-- subtle reef nodes at branch tips -->
+    <g fill="#ffe2b8">
+      <circle cx="21" cy="98" r="2.1"/>
+      <circle cx="33" cy="98" r="2.3"/>
+      <circle cx="63" cy="108" r="2.2"/>
+    </g>
+    <g fill="#d5fbf1">
+      <circle cx="134" cy="108" r="2.1"/>
+      <circle cx="167" cy="96" r="2.3"/>
+      <circle cx="178" cy="99" r="2.0"/>
+    </g>
+    <!-- reef mound -->
+    <path d="M16 184 Q 52 158, 86 173 Q 112 162, 138 171 Q 168 159, 188 184 L 194 202 L 6 202 Z"
+          fill="#d89166" stroke="#a6623a" stroke-width="2"/>
+    <!-- ocean waves -->
+    <path d="M4 166 C 29 154, 54 178, 79 166 S 129 154, 154 166 S 204 178, 204 166 L 204 200 L 0 200 Z" fill="#2fa3c4" opacity="0.6"/>
+    <path d="M0 180 C 25 168, 50 192, 75 180 S 125 168, 150 180 S 200 192, 200 180 L 200 200 L 0 200 Z" fill="#8fdbea" opacity="0.55"/>
+  </g>
+  <!-- bubbles -->
+  <g fill="none" stroke="#c9eef7">
+    <circle cx="158" cy="42" r="5" stroke-width="2.5"/>
+    <circle cx="168" cy="28" r="3.5" stroke-width="2"/>
+    <circle cx="175" cy="17" r="2.5" stroke-width="1.8"/>
+  </g>
+  <!-- seahorse mascot (matched to sea-mlir / sea-bed) -->
+  <g transform="translate(104,86) scale(0.71) translate(-110,-105)">
+    <g fill="#ffb347" stroke="#d9731a" stroke-width="2.6" stroke-linejoin="round">
+      <path d="M80 102 L 66 110 L 81 120 Z"/>
+      <path d="M103 33 Q 105 22 110 29 Q 113 20 118 32 Z"/>
+      <path d="M112 31 C 124 29, 132 37, 133 46 L 151 53 Q 158 56, 156 61 Q 154 64, 148 63
+               L 133 63 C 131 72, 139 80, 141 94 C 145 114, 137 132, 118 140
+               C 108 145, 101 150, 99 158 L 87 152
+               C 83 130, 77 112, 84 92 C 88 80, 93 70, 93 58
+               C 93 44, 100 33, 112 31 Z"/>
+    </g>
+    <path d="M93 154 C 85 174, 99 190, 115 184 C 129 178, 125 160, 111 162 C 102 164, 105 176, 112 174"
+          fill="none" stroke="#ffb347" stroke-width="11" stroke-linecap="round"/>
+    <g stroke="#d9731a" stroke-width="2.4" fill="none" stroke-linecap="round">
+      <path d="M128 98 L 140 96"/><path d="M127 110 L 140 110"/><path d="M122 122 L 135 124"/>
+      <path d="M118 55 Q 122 62 128 60"/>
+    </g>
+    <circle cx="121" cy="45" r="5" fill="#fff"/>
+    <circle cx="122.5" cy="45" r="2.4" fill="#0a2f45"/>
+  </g>
+</svg>

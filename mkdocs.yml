@@ -1,0 +1,94 @@
+# The sea-reef documentation site (MkDocs + Material).
+# Build: `mkdocs build --strict`; preview: `mkdocs serve`.
+# Pinned toolchain: docs/requirements.txt. Deployed by .github/workflows/docs.yml.
+
+site_name: sea-reef
+site_url: https://seahorn.github.io/sea-reef-py/
+site_description: An append-only, content-addressed assurance binder for verification goals, splits, and tool runs.
+repo_name: seahorn/sea-reef-py
+repo_url: https://github.com/seahorn/sea-reef-py
+edit_uri: ""
+use_directory_urls: true
+
+docs_dir: docs
+site_dir: site
+
+exclude_docs: |
+  /requirements.txt
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
+
+theme:
+  name: material
+  custom_dir: overrides
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
+  font:
+    text: Inter
+    code: JetBrains Mono
+  palette:
+    - media: "(prefers-color-scheme)"
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-auto
+        name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to system preference
+  icon:
+    repo: fontawesome/brands/github
+  features:
+    - navigation.indexes
+    - navigation.sections
+    - navigation.footer
+    - navigation.top
+    - search.highlight
+    - content.code.copy
+
+plugins:
+  - search
+
+nav:
+  - Home: index.md
+  - Core Ideas:
+      - The assurance case model: concepts/assurance-case.md
+      - What sea-reef is (and isn't) for: concepts/scope-and-trust.md
+      - Architecture & data flows: concepts/architecture.md
+  - Guides:
+      - Worked example: guide.md
+      - Using sea-reef with agents: agents.md
+  - Reference: reference.md
+
+markdown_extensions:
+  - attr_list
+  - md_in_html
+  - admonition
+  - pymdownx.details
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+extra_css:
+  - stylesheets/extra.css

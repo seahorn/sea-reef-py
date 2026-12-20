@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 470" width="920" height="470" role="img" aria-labelledby="tb-t tb-d">
+  <title id="tb-t">Trust boundary between sea-reef core and external semantic judgment</title>
+  <desc id="tb-d">Three columns showing external tools and manual declarations crossing into the sea-reef core, which preserves facts whole and verifies hashes and markers, and flowing back out to human and agent reviewers alongside an untrusted best-effort summary.</desc>
+  <defs>
+    <marker id="tb-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <marker id="tb-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8a5a00"/>
+    </marker>
+    <marker id="tb-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6a2c91"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="919" height="469" rx="10" fill="#ffffff" stroke="#c8c8c8"/>
+
+  <!-- Columns -->
+  <rect x="16" y="16" width="276" height="394" rx="8" fill="#fffbf0"/>
+  <rect x="314" y="16" width="292" height="394" rx="8" fill="#f0f7fa"/>
+  <rect x="628" y="16" width="276" height="394" rx="8" fill="#f8f3fc"/>
+
+  <!-- Trust boundary dashed vertical divider -->
+  <line x1="303" y1="16" x2="303" y2="410" stroke="#c62828" stroke-width="2" stroke-dasharray="6 4"/>
+  <rect x="248" y="392" width="110" height="20" rx="10" fill="#c62828"/>
+  <text x="303" y="406" font-size="10.5" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif">Trust Boundary</text>
+
+  <line x1="617" y1="16" x2="617" y2="410" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 4"/>
+
+  <!-- Headers -->
+  <text x="154" y="40" font-size="13.5" font-weight="bold" fill="#8a5a00" text-anchor="middle" font-family="'DejaVu Sans', Arial, 'Noto Color Emoji', sans-serif">⚙️ External Semantics</text>
+  <text x="154" y="57" font-size="11" fill="#713f12" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif">NOT checked by sea-reef</text>
+
+  <text x="460" y="40" font-size="13.5" font-weight="bold" fill="#134e63" text-anchor="middle" font-family="'DejaVu Sans', Arial, 'Noto Color Emoji', sans-serif">🪸 sea-reef Core</text>
+  <text x="460" y="57" font-size="11" fill="#1b6d8a" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif">Guaranteed invariants</text>
+
+  <text x="766" y="40" font-size="13.5" font-weight="bold" fill="#4c1d95" text-anchor="middle" font-family="'DejaVu Sans', Arial, 'Noto Color Emoji', sans-serif">👤 Review &amp; Summary</text>
+  <text x="766" y="57" font-size="11" fill="#6a2c91" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif">Where verdicts are made</text>
+
+  <!-- Left column boxes -->
+  <rect x="30" y="76" width="248" height="74" rx="6" fill="#fff4d6" stroke="#8a5a00" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <text x="42" y="98" font-size="12.5" font-weight="bold" fill="#713f12" font-family="'DejaVu Sans', Arial, 'Noto Color Emoji', sans-serif">⚙️ Solvers, Splitters, Fuzzers</text>
+  <text x="42" y="117" font-size="11" fill="#374151" font-family="'DejaVu Sans', Arial, sans-serif">Does this split preserve equivalence?</text>
+  <text x="42" y="135" font-size="11" fill="#374151" font-family="'DejaVu Sans', Arial, sans-serif">Are these solver options sound?</text>
+
+  <rect x="30" y="170" width="248" height="74" rx="6" fill="#fff4d6" stroke="#8a5a00" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <text x="42" y="192" font-size="12" font-weight="bold" fill="#713f12" font-family="'DejaVu Sans', Arial, 'Noto Color Emoji', sans-serif">🤖 Agents &amp; Manual Claims</text>
+  <text x="42" y="211" font-size="11" fill="#374151" font-family="'DejaVu Sans Mono', Consolas, monospace">derive --manual / --discharges</text>
+  <text x="42" y="229" font-size="11" fill="#374151" font-family="'DejaVu Sans Mono', Consolas, monospace">record --trusted / origin=record</text>
+
+  <rect x="30" y="264" width="248" height="62" rx="6" fill="#ececec" stroke="#555555" stroke-width="1.5"/>
+  <text x="42" y="286" font-size="12.5" font-weight="bold" fill="#1f2937" font-family="'DejaVu Sans', Arial, 'Noto Color Emoji', sans-serif">📄 Honest-Store Assumption</text>
+  <text x="42" y="305" font-size="11" fill="#374151" font-family="'DejaVu Sans', Arial, sans-serif">Built by your tools; not an adversary</text>
+
+  <!-- Center column boxes -->
+  <rect x="328" y="76" width="264" height="82" rx="6" fill="#e6f2f6" stroke="#1b6d8a" stroke-width="1.6"/>
+  <text x="340" y="98" font-size="12.5" font-weight="bold" fill="#134e63" font-family="'DejaVu Sans', Arial, 'Noto Color Emoji', sans-serif">🪸 1. Whole-Fact Capture</text>
+  <text x="340" y="117" font-size="11" fill="#1f2937" font-family="'DejaVu Sans', Arial, sans-serif">Exact goal bytes, argv, stdout,</text>
+  <text x="340" y="135" font-size="11" fill="#1f2937" font-family="'DejaVu Sans', Arial, sans-serif">stderr, exit code, under, origin</text>
+
+  <rect x="328" y="176" width="264" height="82" rx="6" fill="#e6f2f6" stroke="#1b6d8a" stroke-width="1.6"/>
+  <text x="340" y="198" font-size="12.5" font-weight="bold" fill="#134e63" font-family="'DejaVu Sans', Arial, 'Noto Color Emoji', sans-serif">🪸 2. Canonical &amp; Hash Integrity</text>
+  <text x="340" y="217" font-size="11" fill="#1f2937" font-family="'DejaVu Sans', Arial, sans-serif">SHA-256 &amp; canonical JSON verified</text>
+  <text x="340" y="235" font-size="11" fill="#1f2937" font-family="'DejaVu Sans', Arial, sans-serif">on every write AND every read</text>
+
+  <rect x="328" y="276" width="264" height="92" rx="6" fill="#e6f2f6" stroke="#1b6d8a" stroke-width="1.6"/>
+  <text x="340" y="298" font-size="12.5" font-weight="bold" fill="#134e63" font-family="'DejaVu Sans', Arial, 'Noto Color Emoji', sans-serif">🪸 3. Append-Only &amp; Audit</text>
+  <text x="340" y="317" font-size="11" fill="#1f2937" font-family="'DejaVu Sans', Arial, sans-serif">Zero rewrites; catches stale files</text>
+  <rect x="340" y="330" width="214" height="22" rx="11" fill="#1b6d8a"/>
+  <text x="447" y="345" font-size="10.5" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">sea-reef lint --check-paths</text>
+
+  <!-- Left -> Center arrows -->
+  <line x1="278" y1="113" x2="327" y2="113" stroke="#8a5a00" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#tb-amber)"/>
+  <line x1="278" y1="207" x2="327" y2="207" stroke="#8a5a00" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#tb-amber)"/>
+  <line x1="278" y1="295" x2="327" y2="295" stroke="#334155" stroke-width="1.6" marker-end="url(#tb-dark)"/>
+
+  <!-- Right column boxes -->
+  <rect x="642" y="76" width="248" height="128" rx="8" fill="#f3e8fb" stroke="#6a2c91" stroke-width="2.5"/>
+  <text x="654" y="100" font-size="13" font-weight="bold" fill="#4c1d95" font-family="'DejaVu Sans', Arial, 'Noto Color Emoji', sans-serif">👤 / 🤖 Direct Audit</text>
+  <rect x="650" y="112" width="232" height="22" rx="11" fill="#1b6d8a"/>
+  <text x="766" y="127" font-size="10" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">sea-reef tree · runs · show · path</text>
+  <text x="654" y="154" font-size="11" fill="#1f2937" font-family="'DejaVu Sans', Arial, sans-serif">Inspect exact MLIR bytes, tool argv,</text>
+  <text x="654" y="172" font-size="11" fill="#1f2937" font-family="'DejaVu Sans', Arial, sans-serif">and origin=run vs origin=record</text>
+
+  <rect x="642" y="232" width="248" height="136" rx="8" fill="#fff4d6" stroke="#8a5a00" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <rect x="654" y="244" width="120" height="22" rx="11" fill="#1b6d8a"/>
+  <text x="714" y="259" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">sea-reef eval</text>
+  <text x="654" y="286" font-size="12" font-weight="bold" fill="#8a5a00" font-family="'DejaVu Sans', Arial, 'Noto Color Emoji', sans-serif">⚠ Best-Effort Helper Only</text>
+  <text x="654" y="306" font-size="11" fill="#374151" font-family="'DejaVu Sans', Arial, sans-serif">Surfaces rests-on dependencies:</text>
+  <text x="654" y="324" font-size="11" fill="#713f12" font-family="'DejaVu Sans Mono', Consolas, monospace">tools, under, manual,</text>
+  <text x="654" y="342" font-size="11" fill="#713f12" font-family="'DejaVu Sans Mono', Consolas, monospace">trusted, hand-declared</text>
+
+  <!-- Center -> Right arrows -->
+  <line x1="592" y1="138" x2="641" y2="138" stroke="#6a2c91" stroke-width="1.8" marker-end="url(#tb-purple)"/>
+  <line x1="592" y1="296" x2="641" y2="296" stroke="#8a5a00" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#tb-amber)"/>
+  <line x1="766" y1="232" x2="766" y2="205" stroke="#6a2c91" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#tb-purple)"/>
+
+  <!-- Legend -->
+  <rect x="16" y="424" width="888" height="34" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="30" y="445" font-size="11.5" fill="#334155" font-family="'DejaVu Sans', Arial, 'Noto Color Emoji', sans-serif">Red dashed line: trust boundary (semantic soundness stays outside core)   ·   🪸 Core checks bytes, hashes, &amp; structure   ·   👤/🤖 Judges meaning</text>
+</svg>

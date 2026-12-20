@@ -1,0 +1,10 @@
+# Conventional Commits (https://www.conventionalcommits.org/), checked by the
+# `commits` job of .github/workflows/ci.yml: `type(scope): subject`, header
+# at most 72 characters (AGENTS.md rule).
+extends:
+  - "@commitlint/config-conventional"
+rules:
+  header-max-length: [2, always, 72]
+  body-max-line-length: [0]
+  footer-max-line-length: [0]
+  subject-case: [0]

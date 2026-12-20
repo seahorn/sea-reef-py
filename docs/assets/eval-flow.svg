@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 460" width="920" height="460" role="img" aria-labelledby="ef-t ef-d">
+  <title id="ef-t">How sea-reef eval aggregates claims, assumptions, discharges, and conflicts</title>
+  <desc id="ef-d">Three side-by-side scenarios showing how sea-reef eval propagates subgoal readings up through derivations: discharging a conditional assumption when all subgoals hold (exit 0), keeping undischarged assumptions as claim-holds-under (exit 2), and propagating conflicting claims (exit 5).</desc>
+  <defs>
+    <marker id="ef-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1b5e20"/>
+    </marker>
+    <marker id="ef-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8a5a00"/>
+    </marker>
+    <marker id="ef-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c62828"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="919" height="459" rx="10" fill="#ffffff" stroke="#c8c8c8"/>
+
+  <!-- Top command banner -->
+  <rect x="16" y="14" width="888" height="36" rx="8" fill="#f0f7fa" stroke="#1b6d8a" stroke-width="1.4"/>
+  <rect x="28" y="21" width="124" height="22" rx="11" fill="#1b6d8a"/>
+  <text x="90" y="36" font-size="11.5" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">sea-reef eval</text>
+  <text x="166" y="36" font-size="12.5" font-weight="bold" fill="#134e63" font-family="'DejaVu Sans', Arial, 'Noto Color Emoji', sans-serif">⚠ Best-Effort DAG / SCC Walk — combines support, reading, under, and discharges</text>
+
+  <!-- Scenario A: Discharged -> Exit 0 -->
+  <rect x="16" y="64" width="286" height="340" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <text x="159" y="88" font-size="13" font-weight="bold" fill="#166534" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif">Case 1: Discharged Assumption</text>
+
+  <rect x="32" y="106" width="254" height="58" rx="6" fill="#ffffff" stroke="#1b5e20" stroke-width="1.6"/>
+  <text x="159" y="128" font-size="12" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">📄 lemma: claim-holds</text>
+  <text x="159" y="149" font-size="11" fill="#166534" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">under=[] (unconditional)</text>
+
+  <rect x="32" y="176" width="254" height="58" rx="6" fill="#ffffff" stroke="#8a5a00" stroke-width="1.5"/>
+  <text x="159" y="198" font-size="12" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">📄 main: claim-holds</text>
+  <text x="159" y="219" font-size="11" fill="#8a5a00" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">under=[lemma-obligations]</text>
+
+  <rect x="32" y="254" width="254" height="56" rx="6" fill="#e6f2f6" stroke="#1b6d8a" stroke-width="1.6"/>
+  <text x="159" y="276" font-size="11.5" font-weight="bold" fill="#134e63" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">🔀 exact / proves</text>
+  <text x="159" y="296" font-size="11" font-weight="bold" fill="#1b5e20" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">discharges=[lemma-obligations]</text>
+  <line x1="159" y1="234" x2="159" y2="253" stroke="#1b5e20" stroke-width="1.8" marker-end="url(#ef-green)"/>
+
+  <rect x="38" y="330" width="242" height="58" rx="8" fill="#1b5e20"/>
+  <text x="159" y="355" font-size="12.5" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">✓ claim-holds (exit 0)</text>
+  <text x="159" y="375" font-size="11" fill="#dcfce7" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif">All subgoals hold &amp; label stripped</text>
+  <line x1="159" y1="310" x2="159" y2="329" stroke="#1b5e20" stroke-width="1.8" marker-end="url(#ef-green)"/>
+
+  <!-- Scenario B: Open Assumption -> Exit 2 -->
+  <rect x="317" y="64" width="286" height="340" rx="8" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
+  <text x="460" y="88" font-size="13" font-weight="bold" fill="#8a5a00" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif">Case 2: Open Assumption</text>
+
+  <rect x="333" y="106" width="254" height="58" rx="6" fill="#ffffff" stroke="#8a5a00" stroke-width="1.5"/>
+  <text x="460" y="128" font-size="12" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">📄 goal: claim-holds</text>
+  <text x="460" y="149" font-size="11" fill="#8a5a00" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">under=[loop-bound=5]</text>
+
+  <rect x="333" y="182" width="254" height="128" rx="6" fill="#fff4d6" stroke="#8a5a00" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="460" y="214" font-size="12" font-weight="bold" fill="#713f12" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif">No derivation discharges</text>
+  <text x="460" y="234" font-size="11.5" fill="#713f12" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">loop-bound=5</text>
+  <text x="460" y="264" font-size="11" fill="#713f12" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif">(and an unconditional hold</text>
+  <text x="460" y="282" font-size="11" fill="#713f12" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif">would beat this if added)</text>
+  <line x1="460" y1="164" x2="460" y2="181" stroke="#8a5a00" stroke-width="1.8" marker-end="url(#ef-amber)"/>
+
+  <rect x="339" y="330" width="242" height="58" rx="8" fill="#fef3c7" stroke="#8a5a00" stroke-width="2"/>
+  <text x="460" y="355" font-size="12" font-weight="bold" fill="#8a5a00" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">⚠ claim-holds-under (exit 2)</text>
+  <text x="460" y="375" font-size="11" fill="#713f12" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif">Surfaces remaining under=[...]</text>
+  <line x1="460" y1="310" x2="460" y2="329" stroke="#8a5a00" stroke-width="1.8" marker-end="url(#ef-amber)"/>
+
+  <!-- Scenario C: Conflict -> Exit 5 -->
+  <rect x="618" y="64" width="286" height="340" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+  <text x="761" y="88" font-size="13" font-weight="bold" fill="#991b1b" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif">Case 3: Conflict Propagation</text>
+
+  <rect x="634" y="106" width="254" height="58" rx="6" fill="#ffffff" stroke="#1b5e20" stroke-width="1.5"/>
+  <text x="761" y="128" font-size="11.5" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">⚙️ Solver A: claim-holds</text>
+  <text x="761" y="149" font-size="11" fill="#166534" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">under=[]</text>
+
+  <rect x="634" y="176" width="254" height="58" rx="6" fill="#ffffff" stroke="#c62828" stroke-width="1.5"/>
+  <text x="761" y="198" font-size="11.5" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">⚙️ Solver B / Fuzz: claim-fails</text>
+  <text x="761" y="219" font-size="11" fill="#c62828" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif">Concrete counterexample found</text>
+
+  <rect x="634" y="254" width="254" height="56" rx="6" fill="#e6f2f6" stroke="#1b6d8a" stroke-width="1.6"/>
+  <text x="761" y="276" font-size="11.5" font-weight="bold" fill="#134e63" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">🔀 proves · refutes · exact</text>
+  <text x="761" y="296" font-size="11" fill="#991b1b" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif">Conflict bubbles up to root</text>
+  <line x1="761" y1="234" x2="761" y2="253" stroke="#c62828" stroke-width="1.8" marker-end="url(#ef-red)"/>
+
+  <rect x="640" y="330" width="242" height="58" rx="8" fill="#c62828"/>
+  <text x="761" y="355" font-size="12.5" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace">✗ conflict (exit 5)</text>
+  <text x="761" y="375" font-size="11" fill="#fee2e2" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif">Never overwritten; audit disagreement</text>
+  <line x1="761" y1="310" x2="761" y2="329" stroke="#c62828" stroke-width="1.8" marker-end="url(#ef-red)"/>
+
+  <!-- Legend / other exits -->
+  <rect x="16" y="414" width="888" height="32" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="30" y="434" font-size="11.5" fill="#334155" font-family="'DejaVu Sans', Arial, 'Noto Color Emoji', sans-serif">Other exits: open / evidence (3) · claim-fails (4) · store/usage error (1)   ·   Cycles flagged via Tarjan SCC (reef.cycle)</text>
+</svg>

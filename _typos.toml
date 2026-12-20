@@ -1,0 +1,10 @@
+# Allowlist for legitimate spelling variants and test identifiers in crate-ci/typos.
+[default.extend-words]
+unparseable = "unparseable"
+
+[default.extend-identifiers]
+caf = "caf"
+code_bad_pn = "code_bad_pn"
+err_bad_pn = "err_bad_pn"
+c_evn = "c_evn"
+e_evn = "e_evn"

@@ -1,0 +1,263 @@
+# The checks GitHub runs on every pull request, push to main, weekly schedule,
+# and manual dispatch:
+#   lint                 .pre-commit-config.yaml + ruff + mypy + zero type:ignore
+#   commits              Conventional Commits (.commitlintrc.yml), header <= 72
+#   docs                 the documentation site builds without warnings (`mkdocs build --strict`)
+#   test                 Python 3.12 / 3.13 unit suite + wheel install smoke
+#   sea-mlir-integration fetches standalone sea-mlir release, runs integration
+#                        tests, full suite, and worked-example CLI smoke
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Weekly Monday run to verify against the latest sea-mlir release.
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      sea_mlir_tag:
+        description: "sea-mlir release tag to test (default: latest)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install pre-commit
+        run: python -m pip install pre-commit==4.7.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
+      - name: Run pre-commit
+        run: pre-commit run --all-files --show-diff-on-failure --color=always
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Sync locked dev dependencies
+        run: uv sync --locked
+      - name: Run ruff and mypy checks
+        run: |
+          uv run --no-sync ruff format --check src tests
+          uv run --no-sync ruff check src tests
+          uv run --no-sync mypy src tests
+          if grep -rnE 'type:[[:space:]]*ignore' src tests; then
+            echo "error: type: ignore comments are disallowed" >&2
+            exit 1
+          fi
+
+  commits:
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: wagoid/commitlint-github-action@b948419dd99f3fd78a6548d48f94e3df7f6bf3ed # v6.2.1
+        with:
+          configFile: .commitlintrc.yml
+          helpURL: https://www.conventionalcommits.org/en/v1.0.0/
+
+  docs:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: docs/requirements.txt
+      - name: Install the pinned toolchain
+        run: python -m pip install -r docs/requirements.txt
+      - name: Build
+        run: mkdocs build --strict
+
+  test:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+      - name: Sync locked dev dependencies
+        run: uv sync --locked
+      - name: Run unit tests
+        run: uv run --no-sync pytest -v
+      - name: Build and smoke test installed wheel
+        if: matrix.python-version == '3.12'
+        run: |
+          set -euo pipefail
+          uv build --out-dir "$RUNNER_TEMP/dist"
+          uv venv "$RUNNER_TEMP/smoke-venv"
+          shopt -s nullglob
+          wheels=("$RUNNER_TEMP/dist"/*.whl)
+          if [ "${#wheels[@]}" -ne 1 ]; then
+            echo "expected exactly one built wheel" >&2
+            exit 1
+          fi
+          uv pip install --python "$RUNNER_TEMP/smoke-venv/bin/python" "${wheels[0]}"
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/smoke-venv/bin/sea-reef" --version
+          "$RUNNER_TEMP/smoke-venv/bin/sea-reef" --agent > /dev/null
+          "$RUNNER_TEMP/smoke-venv/bin/sea-reef" --agent=workflow > /dev/null
+
+  sea-mlir-integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Sync locked dev dependencies
+        run: uv sync --locked
+      - name: Resolve sea-mlir release tag
+        id: sea-mlir
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.sea_mlir_tag }}
+        run: |
+          set -euo pipefail
+          if [ -n "$INPUT_TAG" ]; then
+            if ! [[ "$INPUT_TAG" =~ ^v[0-9A-Za-z._-]+$ ]]; then
+              echo "invalid sea_mlir_tag: $INPUT_TAG" >&2
+              exit 1
+            fi
+            tag="$INPUT_TAG"
+          else
+            tag=$(gh release view --repo seahorn/sea-mlir --json tagName --jq .tagName)
+          fi
+          echo "Resolved sea-mlir release tag: $tag"
+          printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/sea-mlir
+          key: sea-mlir-${{ runner.os }}-${{ steps.sea-mlir.outputs.tag }}
+      - name: Install runtime packages for sea-mlir
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends libgmpxx4ldbl libmpfr6
+      - name: Fetch and prepare sea-mlir release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.sea-mlir.outputs.tag }}
+        run: |
+          set -euo pipefail
+          install_root="$HOME/.cache/sea-mlir/$TAG"
+          shopt -s nullglob
+          bins=("$install_root"/sea-mlir-*-linux-x86_64/bin)
+          if [ "${#bins[@]}" -eq 0 ] || [ ! -x "${bins[0]}/sea-vc" ]; then
+            assets_dir="$RUNNER_TEMP/sea-mlir-assets"
+            rm -rf "$assets_dir"
+            mkdir -p "$assets_dir"
+            gh release download "$TAG" --repo seahorn/sea-mlir \
+              --dir "$assets_dir" --pattern 'sea-mlir-[0-9]*-linux-x86_64.tar.gz*'
+            tarballs=("$assets_dir"/sea-mlir-[0-9]*-linux-x86_64.tar.gz)
+            checksums=("$assets_dir"/sea-mlir-[0-9]*-linux-x86_64.tar.gz.sha256)
+            if [ "${#tarballs[@]}" -ne 1 ] || [ "${#checksums[@]}" -ne 1 ]; then
+              echo "expected exactly one tarball and one .sha256 in $assets_dir" >&2
+              ls -la "$assets_dir" >&2
+              exit 1
+            fi
+            archive=$(basename -- "${tarballs[0]}")
+            if [ ! -f "$assets_dir/$archive.sha256" ]; then
+              echo "missing $archive.sha256" >&2
+              exit 1
+            fi
+            (cd "$assets_dir" && sha256sum --check "$archive.sha256")
+            rm -rf "$install_root"
+            mkdir -p "$install_root"
+            tar -xzf "$assets_dir/$archive" -C "$install_root"
+            chmod -R u+w "$install_root"
+            bins=("$install_root"/sea-mlir-*-linux-x86_64/bin)
+          fi
+          if [ "${#bins[@]}" -ne 1 ]; then
+            echo "expected exactly one bin dir under $install_root" >&2
+            exit 1
+          fi
+          bin_dir="${bins[0]}"
+          for tool in sea-vc sea-opt sea-run; do
+            if [ ! -x "$bin_dir/$tool" ]; then
+              echo "missing executable $bin_dir/$tool" >&2
+              exit 1
+            fi
+          done
+          printf 'SEA_BIN=%s\n' "$bin_dir" >> "$GITHUB_ENV"
+          "$bin_dir/sea-vc" --version
+          "$bin_dir/sea-opt" --version
+          "$bin_dir/sea-run" --version
+      - name: Run sea-mlir integration tests
+        env:
+          INPUT_TAG: ${{ inputs.sea_mlir_tag }}
+        run: |
+          set -euo pipefail
+          uv run --no-sync pytest tests/test_sea_mlir_integration.py -v | tee "$RUNNER_TEMP/integration.log"
+          grep -q "PASSED" "$RUNNER_TEMP/integration.log"
+          if [ -z "$INPUT_TAG" ] && grep -q "SKIPPED" "$RUNNER_TEMP/integration.log"; then
+            echo "error: unexpected skipped sea-mlir integration test" >&2
+            exit 1
+          fi
+      - name: Run full test suite with sea-mlir
+        run: uv run --no-sync pytest -v
+      - name: Run worked-example CLI smoke
+        run: |
+          set -euo pipefail
+          if "$SEA_BIN/sea-opt" --help | grep -q -- "sea-split-lemmas"; then
+            smoke_dir="$RUNNER_TEMP/example-smoke"
+            rm -rf "$smoke_dir"
+            mkdir -p "$smoke_dir"
+            cd "$smoke_dir"
+            uv run --project "$GITHUB_WORKSPACE" --no-sync sea-reef init ./reef
+            uv run --project "$GITHUB_WORKSPACE" --no-sync sea-reef add ./reef "$GITHUB_WORKSPACE/examples/lemma-workflow/div-mono.mlir" --name=div-mono
+            uv run --project "$GITHUB_WORKSPACE" --no-sync sea-reef split ./reef div-mono --producer=sea-split-lemmas
+            uv run --project "$GITHUB_WORKSPACE" --no-sync sea-reef leaves ./reef div-mono --open
+            uv run --project "$GITHUB_WORKSPACE" --no-sync sea-reef run ./reef div-mono/lemma.div_mono --producer=sea-vc -- --lower --solver=bitwuzla
+            uv run --project "$GITHUB_WORKSPACE" --no-sync sea-reef run ./reef div-mono/main --producer=sea-vc -- --lower --solver=z3
+            uv run --project "$GITHUB_WORKSPACE" --no-sync sea-reef run ./reef div-mono/main --producer=sea-run-fuzz -- --fuzz=500 --seed=1
+            uv run --project "$GITHUB_WORKSPACE" --no-sync sea-reef tree ./reef div-mono
+            uv run --project "$GITHUB_WORKSPACE" --no-sync sea-reef runs ./reef div-mono
+            uv run --project "$GITHUB_WORKSPACE" --no-sync sea-reef eval ./reef div-mono
+            uv run --project "$GITHUB_WORKSPACE" --no-sync sea-reef lint ./reef
+          else
+            echo "skipping sea-split-lemmas smoke: not supported by this sea-opt"
+          fi

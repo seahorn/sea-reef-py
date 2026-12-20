@@ -1,0 +1,23 @@
+{% extends "main.html" %}
+
+{% block tabs %}
+  {{ super() }}
+  <section class="sr-hero">
+    <div class="md-grid sr-hero__inner">
+      <img class="sr-hero__logo" src="{{ 'assets/logo.svg' | url }}" alt="sea-reef logo">
+      <div class="sr-hero__text">
+        <h1 class="sr-hero__title">sea-reef</h1>
+        <p class="sr-hero__tagline">An append-only, content-addressed assurance binder for verification goals, splits, and tool runs.</p>
+        <div class="sr-hero__actions">
+          <a href="{{ 'concepts/assurance-case/' | url }}" class="md-button md-button--primary">Core ideas</a>
+          <a href="{{ 'guide/' | url }}" class="md-button">Worked example</a>
+          <a href="{{ 'concepts/scope-and-trust/' | url }}" class="md-button">What it is (and isn't) for</a>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block content %}
+  <div class="sr-home">{{ page.content }}</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+[project]
+name = "sea-reef"
+version = "0.1.0"
+description = "A content-addressed store of verification goals, their splits, and the claims made about them"
+readme = "README.md"
+license = "Apache-2.0 WITH LLVM-exception"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Arie Gurfinkel", email = "arie.gurfinkel@uwaterloo.ca" }
+]
+requires-python = ">=3.12"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Verification",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/seahorn/sea-reef-py"
+Repository = "https://github.com/seahorn/sea-reef-py"
+Issues = "https://github.com/seahorn/sea-reef-py/issues"
+
+[project.scripts]
+sea-reef = "sea_reef:main"
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src", "tests"]
