@@ -77,35 +77,39 @@ jobs:
           fi
           python3 - "$terms" "$log_range" "$range_mode" "$HEAD_SHA" <<'PY'
           import pathlib
+          import re
           import subprocess
           import sys
 
           terms_path, log_range, range_mode, head_sha = sys.argv[1:5]
           raw_terms = pathlib.Path(terms_path).read_text(encoding="utf-8").splitlines()
-          terms = [
-              line.strip().lower()
-              for line in raw_terms
-              if line.strip() and not line.lstrip().startswith("#")
-          ]
-          if not terms:
+          regexes = []
+          for line in raw_terms:
+              pat = line.strip()
+              if not pat or pat.startswith("#"):
+                  continue
+              try:
+                  regexes.append(re.compile(pat, re.I))
+              except re.error:
+                  raise SystemExit("error: invalid regex in PRIVACY_TERMS") from None
+          if not regexes:
               sys.exit(0)
 
           if range_mode == "range":
               sources = [
                   ("commit message", ["git", "log", "--format=%H %B", log_range]),
-                  ("diff", ["git", "diff", "--no-color", log_range]),
+                  ("diff", ["git", "diff", "--no-color", "--no-ext-diff", "--no-textconv", log_range]),
               ]
           else:
               sources = [
-                  ("commit", ["git", "show", "--no-color", head_sha]),
+                  ("commit", ["git", "show", "--no-color", "--no-ext-diff", "--no-textconv", head_sha]),
               ]
 
           found = False
           for label, cmd in sources:
               out = subprocess.check_output(cmd, text=True, errors="replace")
               for lineno, line in enumerate(out.splitlines(), start=1):
-                  low = line.lower()
-                  if any(term in low for term in terms):
+                  if any(rx.search(line) for rx in regexes):
                       print(f"error: matched private term in {label} at output line {lineno}", file=sys.stderr)
                       found = True
                       break
