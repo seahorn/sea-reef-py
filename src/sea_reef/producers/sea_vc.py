@@ -99,12 +99,18 @@ def _add_split_asserts_under(rec: dict[str, Any], collected: set[str]) -> None:
                 collected.add(stripped)
 
 
-def _infer_unknown_reason(returncode: int, records: Sequence[dict[str, Any]]) -> str:
+def _infer_unknown_reason(
+    returncode: int,
+    records: Sequence[dict[str, Any]],
+    *,
+    result_reason: str | None = None,
+) -> str:
     has_timeout = False
     has_mem_limit = False
     has_budget = returncode == 8
     has_unroll_bound = returncode == 9
-    has_summary_cex = returncode == 10
+    has_uf_unconfirmed = result_reason == "uf-unconfirmed"
+    has_summary_cex = result_reason == "summary-cex"
 
     for rec in records:
         kind = rec.get("kind")
@@ -117,14 +123,19 @@ def _infer_unknown_reason(returncode: int, records: Sequence[dict[str, Any]]) ->
             elif key == "budget":
                 has_budget = True
         elif kind == "diag":
-            if rec.get("tag") == "vc.solve-timeout":
+            tag = rec.get("tag")
+            if tag == "vc.solve-timeout":
                 has_timeout = True
+            elif tag == "uf.cex-unconfirmed":
+                has_uf_unconfirmed = True
         elif kind == "budget":
             has_budget = True
         elif kind == "unroll-bound-reached":
             has_unroll_bound = True
         elif kind == "summary-cex":
             has_summary_cex = True
+        elif kind == "uf-cex" and rec.get("value") == "unconfirmed":
+            has_uf_unconfirmed = True
 
     if has_timeout:
         return "timeout"
@@ -134,8 +145,12 @@ def _infer_unknown_reason(returncode: int, records: Sequence[dict[str, Any]]) ->
         return "budget"
     if has_unroll_bound:
         return "unroll-bound"
-    if has_summary_cex:
+    if has_uf_unconfirmed:
+        return "uf-unconfirmed"
+    if has_summary_cex or returncode == 10:
         return "summary-cex"
+    if result_reason:
+        return result_reason
     return "unknown"
 
 
@@ -213,7 +228,9 @@ class SeaVcProducer:
         validate_rec: dict[str, Any] | None = None
         program_rec: dict[str, Any] | None = None
         split_verdict_rec: dict[str, Any] | None = None
+        uf_cex_rec: dict[str, Any] | None = None
         split_part_sat = False
+        uf_model_sat = False
         has_replay_mismatch = False
         for rec in records:
             kind = rec.get("kind")
@@ -227,10 +244,22 @@ class SeaVcProducer:
                 program_rec = rec
             elif kind == "split-verdict":
                 split_verdict_rec = rec
+            elif kind == "uf-cex":
+                uf_cex_rec = rec
+                model_only = rec.get("model_only")
+                table = rec.get("table")
+                if (
+                    rec.get("value") == "model"
+                    or (isinstance(model_only, str) and bool(model_only))
+                    or (isinstance(table, str) and bool(table))
+                ):
+                    uf_model_sat = True
             elif kind == "split-asserts.part":
                 part_status = rec.get("status")
                 if rec.get("result") == "sat" and (part_status is None or part_status == 0):
                     split_part_sat = True
+                    if rec.get("uf") == "model":
+                        uf_model_sat = True
             elif kind == "diag":
                 tag = rec.get("tag")
                 if isinstance(tag, str) and "replay-mismatch" in tag:
@@ -243,14 +272,18 @@ class SeaVcProducer:
 
         program_sanitized: Any = None
         result_sanitized: Any = None
+        uf_cex_sanitized: Any = None
         try:
             if program_rec is not None:
                 program_sanitized = sanitize_no_floats(program_rec)
             if result_rec is not None:
                 result_sanitized = sanitize_no_floats(result_rec)
+            if uf_cex_rec is not None:
+                uf_cex_sanitized = sanitize_no_floats(uf_cex_rec)
         except SanitizeDepthError:
             program_sanitized = None
             result_sanitized = None
+            uf_cex_sanitized = None
             had_parse_error = True
 
         status: str
@@ -296,7 +329,7 @@ class SeaVcProducer:
                 if replay_ok and validate_ok:
                     reading = "claim-fails"
                     reason = None
-                    under = ()
+                    under = ("uf-model",) if uf_model_sat else ()
                 else:
                     reading = "none"
                     reason = "unconfirmed-sat"
@@ -314,12 +347,20 @@ class SeaVcProducer:
         elif rc in (3, 8, 9, 10):
             status = "unknown"
             reading = "none"
-            reason = _infer_unknown_reason(rc, records)
+            reason = _infer_unknown_reason(
+                rc,
+                records,
+                result_reason=result_reason if isinstance(result_reason, str) else None,
+            )
             under = ()
         elif rc == 4:
             status = "inconclusive"
             reading = "none"
-            reason = "inconclusive"
+            reason = (
+                result_reason
+                if isinstance(result_reason, str) and result_reason
+                else "inconclusive"
+            )
             under = ()
         elif rc == 1:
             status = "error"
@@ -356,6 +397,8 @@ class SeaVcProducer:
             details["result"] = result_sanitized
         elif len(result_records) > 1:
             details["result_count"] = len(result_records)
+        if uf_cex_sanitized is not None:
+            details["uf_cex"] = uf_cex_sanitized
         if replay_rec is not None:
             replay_status = replay_rec.get("status")
             if isinstance(replay_status, str) and replay_status:

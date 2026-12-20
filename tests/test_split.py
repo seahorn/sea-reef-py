@@ -880,3 +880,95 @@ def test_derivation_calls_reader_and_writer_validation(tmp_path: Path) -> None:
     code_tree, _out_tree, err_tree = _run_cli(["tree", str(s.root), g])
     assert code_tree == 1
     assert "[reef.bad-derivation]" in err_tree
+
+
+def test_split_v013_manifest_axioms_preserved_and_axiom_only_refused(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    bin_dir = tmp_path / "bin_v013_sp"
+    bin_dir.mkdir()
+    v013_manifest = {
+        "axioms": [{"check": "none", "lemma": "g_ge", "role": "axiom"}],
+        "format": "sea-split-lemmas",
+        "lemmas": 1,
+        "parts": [
+            {
+                "axioms": ["g_ge"],
+                "programs": [{"axioms": ["g_ge"], "name": "main", "rests_on": ["lemma.id_add"]}],
+                "rests_on": ["lemma.id_add"],
+                "role": "main",
+            },
+            {
+                "lemma": "id_add",
+                "program": "lemma.id_add",
+                "rests_on": [],
+                "role": "lemma.id_add",
+            },
+        ],
+        "version": 1,
+    }
+    _make_mock_sea_opt(
+        bin_dir,
+        f"""
+sys.stdin.read()
+arg_s = " ".join(sys.argv[1:])
+if "which=list" in arg_s:
+    sys.stdout.write(json.dumps({v013_manifest!r}, indent=2) + "\\n")
+elif "which=main" in arg_s:
+    sys.stdout.write("module {{ sea.program @main {{}} }} loc(#loc)\\n")
+elif "which=lemma.id_add" in arg_s:
+    sys.stdout.write("module {{ sea.program @lemma.id_add {{}} }} loc(#loc)\\n")
+""",
+        version="sea-opt 0.13.0",
+    )
+    monkeypatch.setenv("SEA_BIN", str(bin_dir))
+    s = Store.init(tmp_path / "sp_v013")
+    mf = tmp_path / "mixed.mlir"
+    mf.write_bytes(
+        b"module { sea.lemma @g_ge axiom {} sea.lemma @id_add {} sea.program @main {} }\n"
+    )
+    s.add_file(mf, name="mixed")
+
+    code, out, err = _run_cli(
+        ["split", str(s.root), "mixed", "--producer=sea-split-lemmas", "--format=jsonl"]
+    )
+    assert code == 0 and err == ""
+    objs = [json.loads(line) for line in out.splitlines()]
+    sp = next(o for o in objs if o["kind"] == "split")
+    subs = [o for o in objs if o["kind"] == "split.subgoal"]
+    assert subs[0]["role"] == "main"
+    assert subs[0]["fields"]["axioms"] == ["g_ge"]
+    stored = s.show(sp["derivation"]).data
+    assert stored is not None
+    assert stored["discharges"] == ["lemma-obligations"]
+    assert stored["subgoals"][0]["fields"]["axioms"] == ["g_ge"]
+
+    # Axiom-only manifest (lemmas == 0, axioms present) -> reef.split-no-lemmas.
+    axiom_only_manifest = {
+        "axioms": [{"check": "none", "lemma": "g_ge", "role": "axiom"}],
+        "format": "sea-split-lemmas",
+        "lemmas": 0,
+        "parts": [
+            {
+                "axioms": ["g_ge"],
+                "programs": [{"axioms": ["g_ge"], "name": "main", "rests_on": []}],
+                "rests_on": [],
+                "role": "main",
+            }
+        ],
+        "version": 1,
+    }
+    _make_mock_sea_opt(
+        bin_dir,
+        f"sys.stdin.read()\nsys.stdout.write(json.dumps({axiom_only_manifest!r}) + '\\n')",
+        version="sea-opt 0.13.0",
+    )
+    af = tmp_path / "axiom_only.mlir"
+    af.write_bytes(b"module { sea.lemma @g_ge axiom {} sea.program @main {} }\n")
+    s.add_file(af, name="ax")
+    c_ax, o_ax, e_ax = _run_cli(
+        ["split", str(s.root), "ax", "--producer=sea-split-lemmas", "--format=jsonl"]
+    )
+    assert c_ax == 1 and e_ax == ""
+    diag = json.loads(o_ax.strip())
+    assert diag["kind"] == "diag" and diag["tag"] == "reef.split-no-lemmas"

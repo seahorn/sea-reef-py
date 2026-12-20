@@ -47,7 +47,7 @@ def _discharges(subgoals: Sequence[SplitSubgoal]) -> tuple[str, ...]:
     return ()
 
 
-_OPTIONAL_PART_KEYS = ("rests_on", "engine", "z3_params", "lemma", "program", "programs")
+_OPTIONAL_PART_KEYS = ("rests_on", "axioms", "engine", "z3_params", "lemma", "program", "programs")
 
 
 def _extra_print_flags(tool_options: Sequence[str]) -> list[str]:
