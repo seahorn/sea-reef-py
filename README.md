@@ -30,6 +30,19 @@ sea-reef keeps every piece of a verification effort in one store: the root
 goals, the subgoals they were split into, solver runs, counterexamples,
 fuzzing runs, and manual arguments, each named by the SHA-256 of its content.
 
+**Figure 1** shows how those pieces fit together: `sea-reef add` and
+`sea-reef split` register goals and decompose them, `sea-reef run` captures
+every solver and fuzzer execution into the append-only store, and `lint`, `tree`,
+`runs`, `show`, and best-effort `eval` inspect what was recorded:
+
+<p align="center">
+  <a href="https://seahorn.github.io/sea-reef-py/">
+    <img src="docs/assets/overview.svg" alt="Overview of sea-reef workflow and store architecture" width="820">
+  </a>
+  <br>
+  <sub><b>Figure 1.</b> End-to-end <code>sea-reef</code> workflow separating immutable capture and stored-fact audit from best-effort <code>eval</code> (<a href="https://seahorn.github.io/sea-reef-py/">full documentation</a>).</sub>
+</p>
+
 ## 🪸 Why a reef
 
 A verification effort outgrows a single solver run as soon as:
