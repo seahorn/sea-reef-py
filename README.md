@@ -8,8 +8,9 @@
 </p>
 
 <p align="center">
-  <a href="docs/guide.md"><img src="https://img.shields.io/badge/guide-worked%20example-blue" alt="Worked Example Guide"></a>
-  <a href="docs/reference.md"><img src="https://img.shields.io/badge/reference-docs%2Freference.md-informational" alt="Reference"></a>
+  <a href="https://seahorn.github.io/sea-reef-py/"><img src="https://img.shields.io/badge/docs-seahorn.github.io%2Fsea--reef--py-blue" alt="Documentation"></a>
+  <a href="https://github.com/seahorn/sea-reef-py/releases/latest"><img src="https://img.shields.io/github/v/release/seahorn/sea-reef-py" alt="Latest release"></a>
+  <a href="https://github.com/seahorn/sea-reef-py/actions/workflows/ci.yml"><img src="https://github.com/seahorn/sea-reef-py/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue" alt="License: Apache-2.0 WITH LLVM-exception"></a>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.12%2B%20(stdlib%20only)-3776ab" alt="Python 3.12+, stdlib only"></a>
   <a href="https://github.com/seahorn/sea-mlir"><img src="https://img.shields.io/badge/companion-sea--mlir-lightgrey" alt="sea-mlir"></a>
@@ -28,6 +29,19 @@ verdict.
 sea-reef keeps every piece of a verification effort in one store: the root
 goals, the subgoals they were split into, solver runs, counterexamples,
 fuzzing runs, and manual arguments, each named by the SHA-256 of its content.
+
+**Figure 1** shows how those pieces fit together: `sea-reef add` and
+`sea-reef split` register goals and decompose them, `sea-reef run` captures
+every solver and fuzzer execution into the append-only store, and `lint`, `tree`,
+`runs`, `show`, and best-effort `eval` inspect what was recorded:
+
+<p align="center">
+  <a href="https://seahorn.github.io/sea-reef-py/">
+    <img src="docs/assets/overview.svg" alt="Overview of sea-reef workflow and store architecture" width="820">
+  </a>
+  <br>
+  <sub><b>Figure 1.</b> End-to-end <code>sea-reef</code> workflow separating immutable capture and stored-fact audit from best-effort <code>eval</code> (<a href="https://seahorn.github.io/sea-reef-py/">full documentation</a>).</sub>
+</p>
 
 ## 🪸 Why a reef
 
@@ -149,17 +163,17 @@ uv run mypy src tests
 
 ## 🗺️ Documentation
 
-The user documentation site is built with MkDocs Material (`mkdocs.yml`, pinned toolchain in [`docs/requirements.txt`](docs/requirements.txt)):
+The documentation is published at **[seahorn.github.io/sea-reef-py](https://seahorn.github.io/sea-reef-py/)** (built with MkDocs Material from [`docs/`](docs/index.md), pinned toolchain in [`docs/requirements.txt`](docs/requirements.txt)):
 
-- [Documentation home](docs/index.md): overview and verification flow
-- [The assurance case model](docs/concepts/assurance-case.md): how goals, decompositions, evidence, `under`, and `discharges` map to an assurance binder
-- [What sea-reef is (and isn't) for](docs/concepts/scope-and-trust.md): capturing runs faithfully vs adversarial proof evaluation, and why `eval` is best-effort
-- [Architecture & data flows](docs/concepts/architecture.md): diagrams for atomic commits, `eval` propagation, multi-agent `import`, and `retire`
-- [Using sea-reef with agents](docs/agents.md): `--agent`, `--format=jsonl`, `--leaves`, exit codes, and automated loops
-- [Worked example guide](docs/guide.md) and
+- [Documentation home](https://seahorn.github.io/sea-reef-py/): overview and verification flow ([source](docs/index.md))
+- [The assurance case model](https://seahorn.github.io/sea-reef-py/concepts/assurance-case/): how goals, decompositions, evidence, `under`, and `discharges` map to an assurance binder
+- [What sea-reef is (and isn't) for](https://seahorn.github.io/sea-reef-py/concepts/scope-and-trust/): capturing runs faithfully vs adversarial proof evaluation, and why `eval` is best-effort
+- [Architecture & data flows](https://seahorn.github.io/sea-reef-py/concepts/architecture/): diagrams for atomic commits, `eval` propagation, multi-agent `import`, and `retire`
+- [Using sea-reef with agents](https://seahorn.github.io/sea-reef-py/agents/): `--agent`, `--format=jsonl`, `--leaves`, exit codes, and automated loops
+- [Worked example guide](https://seahorn.github.io/sea-reef-py/guide/) and
   [`examples/lemma-workflow/`](examples/lemma-workflow/): lemma split, z3 +
   Bitwuzla runs, fuzzing, inspection, export, and best-effort evaluation
-- [Reference](docs/reference.md): store layout, canonical JSON, record
+- [Reference](https://seahorn.github.io/sea-reef-py/reference/): store layout, canonical JSON, record
   schemas, CLI commands, `reef.<kind>` diagnostic tags, exit codes, and known
   limits
 - [Agent development notes](AGENTS.md)
