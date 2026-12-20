@@ -697,3 +697,410 @@ def test_sea_mlir_v012_split_lemmas_fp_and_engine_end_to_end(tmp_path: Path) -> 
     assert "status: claim-holds-under eval=best-effort" in o_eval
     assert "hand-declared=[]" in o_eval
     assert "lemma-obligations" in o_eval and "fp-nan-bits" in o_eval
+
+
+def _has_sea_vc_fp_math_uf() -> bool:
+    import subprocess as sp
+
+    try:
+        vc = find_tool_binary("sea-vc")
+    except ReefError:
+        return False
+    res = sp.run([str(vc), "--help"], capture_output=True, text=True, check=False)
+    return "--fp-math" in res.stdout
+
+
+_V013_FP_EXP_UNSAT_MLIR = """\
+module attributes {sea.fp_env = {nan = "canonical", denormal = "ieee", fp_to_int = "saturate"}} {
+  sea.program @main {
+    %x = sea.nondet "x" [0] : f32
+    %z = sea.nondet "z" [1] : f32
+    %bx = sea.bitcast %x : f32 to i32
+    %bz = sea.bitcast %z : f32 to i32
+    %same_bits = sea.icmp eq, %bx, %bz : i32
+    sea.assume %same_bits
+    %y1 = sea.fp.exp to_nearest_even %x : f32
+    %y2 = sea.fp.exp to_nearest_even %z : f32
+    %b1 = sea.bitcast %y1 : f32 to i32
+    %b2 = sea.bitcast %y2 : f32 to i32
+    %ok = sea.icmp eq, %b1, %b2 : i32
+    sea.assert %ok
+    sea.halt
+  }
+}
+"""
+
+_V013_FP_EXP_SAT_MLIR = """\
+module attributes {sea.fp_env = {nan = "canonical", denormal = "ieee", fp_to_int = "saturate"}} {
+  sea.program @main {
+    %x = sea.nondet "x" [0] : f32
+    %z = sea.const 0.0 : f32
+    %is_z = sea.fp.cmp oeq, %x, %z : f32
+    sea.assume %is_z
+    %y = sea.fp.exp to_nearest_even %x : f32
+    %is_zero_out = sea.fp.cmp oeq, %y, %z : f32
+    sea.assert %is_zero_out
+    sea.halt
+  }
+}
+"""
+
+_V013_FP_RSQRT_UNCONFIRMED_MLIR = """\
+module attributes {sea.fp_env = {nan = "canonical", denormal = "ieee", fp_to_int = "saturate"}} {
+  sea.program @main {
+    %x = sea.nondet "x" [0] : f32
+    %y = sea.fp.rsqrt to_nearest_even %x ulp 1 : f32
+    %pz = sea.fp.class %x [pzero] : f32
+    %inf = sea.fp.class %y [pinf] : f32
+    %t = sea.const 1 : i1
+    %npz = sea.xor %pz, %t : i1
+    %ok = sea.or %npz, %inf : i1
+    sea.assert %ok
+    sea.halt
+  }
+}
+"""
+
+_V013_UF_CONGR_MLIR = """\
+module {
+  sea.func private @f(i32) -> i32 attributes {sea.uf}
+  sea.program @main {
+    %x = sea.nondet "x" [0] : i32
+    %y = sea.nondet "y" [1] : i32
+    %eq = sea.icmp eq, %x, %y : i32
+    sea.assume %eq
+    %a = sea.call @f(%x) : (i32) -> i32
+    %b = sea.call @f(%y) : (i32) -> i32
+    %ok = sea.icmp eq, %a, %b : i32
+    sea.assert %ok
+    sea.halt
+  }
+}
+"""
+
+_V013_UF_MODEL_SAT_MLIR = """\
+module {
+  sea.func private @f(i32) -> i32 attributes {sea.uf}
+  sea.program @main {
+    %x = sea.nondet "x" [0] : i32
+    %r = sea.call @f(%x) : (i32) -> i32
+    %z = sea.const 0 : i32
+    %ok = sea.icmp eq, %r, %z : i32
+    sea.assert %ok
+    sea.halt
+  }
+}
+"""
+
+_V013_UF_FUZZ_VALID_MLIR = """\
+module {
+  sea.func private @f(i32) -> i32 attributes {sea.uf}
+  sea.program @main {
+    %x = sea.nondet "x" [0] : i32
+    %a = sea.call @f(%x) : (i32) -> i32
+    %b = sea.call @f(%x) : (i32) -> i32
+    %ok = sea.icmp eq, %a, %b : i32
+    sea.assert %ok
+    sea.halt
+  }
+}
+"""
+
+_V013_AXIOM_VIOLATED_MLIR = """\
+module attributes {sea.fp_env = {nan = "canonical", denormal = "ieee", fp_to_int = "saturate"}} {
+  sea.lemma @false_rsqrt_ax axiom ensures {
+  ^bb0(%a: f32):
+    %r = sea.fp.rsqrt to_nearest_even %a ulp 1 : f32
+    %z = sea.const 0.0 : f32
+    %ok = sea.fp.cmp oeq, %r, %z : f32
+    sea.yield %ok : i1
+  }
+  sea.program @main {
+    %x = sea.nondet "x" [0] : f32
+    sea.apply @false_rsqrt_ax(%x : f32)
+    %one = sea.const 1.0 : f32
+    %not_one = sea.fp.cmp une, %x, %one : f32
+    sea.assert %not_one
+    sea.halt
+  }
+}
+"""
+
+_V013_MIXED_SPLIT_MLIR = """\
+module {
+  sea.func private @g(i32, i32) -> i32 attributes {sea.uf}
+  sea.lemma @g_ge axiom requires {
+  ^bb0(%a: i32, %b: i32):
+    %ok = sea.icmp ult, %a, %b : i32
+    sea.yield %ok : i1
+  } ensures {
+  ^bb0(%a: i32, %b: i32):
+    %r = sea.call @g(%a, %b) : (i32, i32) -> i32
+    %ok = sea.icmp uge, %r, %a : i32
+    sea.yield %ok : i1
+  }
+  sea.lemma @id_add body {
+  ^bb0(%x: i32):
+    sea.lemma.end
+  } ensures {
+  ^bb0(%x: i32):
+    %z = sea.const 0 : i32
+    %s = sea.add %x, %z : i32
+    %ok = sea.icmp eq, %s, %x : i32
+    sea.yield %ok : i1
+  }
+  sea.program @main {
+    %x = sea.nondet "x" [0] : i32
+    %y = sea.nondet "y" [1] : i32
+    %lt = sea.icmp ult, %x, %y : i32
+    sea.assume %lt
+    %r = sea.call @g(%x, %y) : (i32, i32) -> i32
+    sea.apply @g_ge(%x, %y : i32, i32)
+    sea.apply @id_add(%r : i32)
+    %ge = sea.icmp uge, %r, %x : i32
+    sea.assert %ge
+    sea.halt
+  }
+}
+"""
+
+_V013_TRIGGER_AXIOM_FUZZ_MLIR = """\
+module {
+  sea.func private @g(i32, i32) -> i32 attributes {sea.uf}
+  sea.lemma @g_le axiom trigger ensures {
+  ^bb0(%a: i32, %b: i32):
+    %r = sea.call @g(%a, %b) : (i32, i32) -> i32
+    %ok = sea.icmp ule, %r, %b : i32
+    sea.yield %ok : i1
+  }
+  sea.program @main {
+    %x = sea.nondet "x" [0] : i32
+    %y = sea.nondet "y" [1] : i32
+    %r = sea.call @g(%x, %y) : (i32, i32) -> i32
+    sea.halt
+  }
+}
+"""
+
+
+@pytest.mark.skipif(
+    not _has_sea_vc_fp_math_uf(),
+    reason="requires sea-vc with --fp-math=uf (sea-mlir >= 0.13.0)",
+)
+def test_sea_mlir_v013_uf_fp_math_and_axioms_end_to_end(tmp_path: Path) -> None:
+    store_dir = tmp_path / "v013_reef"
+    assert _run_cli(["init", str(store_dir)])[0] == 0
+
+    goals = {
+        "exp_unsat": _V013_FP_EXP_UNSAT_MLIR,
+        "exp_sat": _V013_FP_EXP_SAT_MLIR,
+        "rsqrt_unconfirmed": _V013_FP_RSQRT_UNCONFIRMED_MLIR,
+        "uf_congr": _V013_UF_CONGR_MLIR,
+        "uf_fuzz_valid": _V013_UF_FUZZ_VALID_MLIR,
+        "uf_sat": _V013_UF_MODEL_SAT_MLIR,
+        "axiom_violated": _V013_AXIOM_VIOLATED_MLIR,
+        "mixed_split": _V013_MIXED_SPLIT_MLIR,
+        "trigger_fuzz": _V013_TRIGGER_AXIOM_FUZZ_MLIR,
+    }
+    for name, body in goals.items():
+        p = tmp_path / f"{name}.mlir"
+        p.write_text(body, encoding="utf-8")
+        c, _, e = _run_cli(["add", str(store_dir), str(p), f"--name={name}"])
+        assert c == 0 and e == ""
+
+    store = Store.open(store_dir)
+
+    # 1. --fp-math=uf: proved, confirmed CEX, and unconfirmed CEX.
+    c, out, err = _run_cli(
+        [
+            "run",
+            str(store_dir),
+            "exp_unsat",
+            "--producer=sea-vc",
+            "--format=jsonl",
+            "--",
+            "--lower",
+            "--fp-math=uf",
+        ]
+    )
+    assert c == 0 and err == ""
+    rec_exp_unsat = json.loads(out.strip())
+    assert rec_exp_unsat["reading"] == "claim-holds"
+    assert rec_exp_unsat["under"] == []
+
+    c, out, err = _run_cli(
+        [
+            "run",
+            str(store_dir),
+            "exp_sat",
+            "--producer=sea-vc",
+            "--format=jsonl",
+            "--",
+            "--lower",
+            "--fp-math=uf",
+        ]
+    )
+    assert c == 0 and err == ""
+    rec_exp_sat = json.loads(out.strip())
+    assert rec_exp_sat["reading"] == "claim-fails"
+    assert rec_exp_sat["under"] == []
+    exp_sat_stored = store.show(rec_exp_sat["record"]).data
+    assert exp_sat_stored is not None
+    assert exp_sat_stored["details"]["uf_cex"]["value"] == "confirmed"
+
+    c, out, err = _run_cli(
+        [
+            "run",
+            str(store_dir),
+            "rsqrt_unconfirmed",
+            "--producer=sea-vc",
+            "--format=jsonl",
+            "--",
+            "--lower",
+            "--fp-math=uf",
+        ]
+    )
+    assert c == 0 and err == ""
+    rec_unc = json.loads(out.strip())
+    assert rec_unc["reading"] == "none"
+    assert rec_unc["reason"] == "uf-unconfirmed"
+    unc_stored = store.show(rec_unc["record"]).data
+    assert unc_stored is not None
+    assert unc_stored["details"]["exit"] == 10
+    assert unc_stored["details"]["status"] == "unknown"
+    assert unc_stored["details"]["uf_cex"]["value"] == "unconfirmed"
+
+    # 2. sea.uf: proved congruence (uf-function) and model-only CEX (uf-model).
+    c, out, err = _run_cli(
+        ["run", str(store_dir), "uf_congr", "--producer=sea-vc", "--format=jsonl", "--", "--lower"]
+    )
+    assert c == 0 and err == ""
+    rec_uf_u = json.loads(out.strip())
+    assert rec_uf_u["reading"] == "claim-holds"
+    assert rec_uf_u["under"] == ["uf-function"]
+    ev_u_c, ev_u_o, ev_u_e = _run_cli(["eval", str(store_dir), "uf_congr"])
+    assert ev_u_c == 2 and ev_u_e == "" and "status=claim-holds-under" in ev_u_o
+
+    c, out, err = _run_cli(
+        ["run", str(store_dir), "uf_sat", "--producer=sea-vc", "--format=jsonl", "--", "--lower"]
+    )
+    assert c == 0 and err == ""
+    rec_uf_s = json.loads(out.strip())
+    assert rec_uf_s["reading"] == "claim-fails"
+    assert rec_uf_s["under"] == ["uf-model"]
+    uf_sat_stored = store.show(rec_uf_s["record"]).data
+    assert uf_sat_stored is not None
+    assert uf_sat_stored["details"]["uf_cex"]["value"] == "model"
+    assert uf_sat_stored["details"]["uf_cex"]["model_only"] == "f"
+    ev_s_c, ev_s_o, ev_s_e = _run_cli(["eval", str(store_dir), "uf_sat"])
+    assert ev_s_c == 4 and ev_s_e == ""
+    assert "status: claim-fails" in ev_s_o
+    assert "under=[uf-model]" in ev_s_o
+
+    # 3. Axiom violated under --fp-math=uf -> reason="uf-axiom-violated", exit 4.
+    c, out, err = _run_cli(
+        [
+            "run",
+            str(store_dir),
+            "axiom_violated",
+            "--producer=sea-vc",
+            "--format=jsonl",
+            "--",
+            "--lower",
+            "--fp-math=uf",
+        ]
+    )
+    assert c == 0 and err == ""
+    rec_axv = json.loads(out.strip())
+    assert rec_axv["reading"] == "none"
+    assert rec_axv["reason"] == "uf-axiom-violated"
+    axv_stored = store.show(rec_axv["record"]).data
+    assert axv_stored is not None
+    assert axv_stored["details"]["exit"] == 4
+    assert axv_stored["details"]["status"] == "inconclusive"
+
+    # 4. Mixed module (omitted-requires lemma + axiom over sea.uf): split, prove, and eval.
+    c_sp, o_sp, e_sp = _run_cli(
+        ["split", str(store_dir), "mixed_split", "--producer=sea-split-lemmas", "--format=jsonl"]
+    )
+    assert c_sp == 0 and e_sp == ""
+    sp_objs = [json.loads(line) for line in o_sp.splitlines()]
+    split_rec = next(o for o in sp_objs if o["kind"] == "split")
+    sub_objs = [o for o in sp_objs if o["kind"] == "split.subgoal"]
+    assert [s["role"] for s in sub_objs] == ["main", "lemma.id_add"]
+    assert sub_objs[0]["fields"]["axioms"] == ["g_ge"]
+    deriv_stored = store.show(split_rec["derivation"]).data
+    assert deriv_stored is not None and deriv_stored["discharges"] == ["lemma-obligations"]
+
+    for s_obj in sub_objs:
+        c_sub, o_sub, e_sub = _run_cli(
+            [
+                "run",
+                str(store_dir),
+                s_obj["goal"],
+                "--producer=sea-vc",
+                "--format=jsonl",
+                "--",
+                "--lower",
+            ]
+        )
+        assert c_sub == 0 and e_sub == ""
+        assert json.loads(o_sub.strip())["reading"] == "claim-holds"
+
+    ev_m_c, ev_m_o, ev_m_e = _run_cli(["eval", str(store_dir), "mixed_split"])
+    assert ev_m_c == 2 and ev_m_e == ""
+    assert "status: claim-holds-under eval=best-effort" in ev_m_o
+    assert "under=[uf-axiom,uf-function]" in ev_m_o
+
+    # 5. sea-run-fuzz on sea.uf and trigger axiom violation.
+    c, out, err = _run_cli(
+        [
+            "run",
+            str(store_dir),
+            "uf_fuzz_valid",
+            "--producer=sea-run-fuzz",
+            "--format=jsonl",
+            "--",
+            "--fuzz=50",
+            "--seed=1",
+        ]
+    )
+    assert c == 0 and err == ""
+    assert json.loads(out.strip())["reading"] == "evidence"
+
+    c, out, err = _run_cli(
+        [
+            "run",
+            str(store_dir),
+            "uf_sat",
+            "--producer=sea-run-fuzz",
+            "--format=jsonl",
+            "--",
+            "--fuzz=50",
+            "--seed=1",
+        ]
+    )
+    assert c == 0 and err == ""
+    assert json.loads(out.strip())["reading"] == "claim-fails"
+
+    c, out, err = _run_cli(
+        [
+            "run",
+            str(store_dir),
+            "trigger_fuzz",
+            "--producer=sea-run-fuzz",
+            "--format=jsonl",
+            "--",
+            "--fuzz=50",
+            "--seed=1",
+        ]
+    )
+    assert c == 0 and err == ""
+    rec_tf = json.loads(out.strip())
+    assert rec_tf["reading"] == "claim-fails"
+    tf_stored = store.show(rec_tf["record"]).data
+    assert tf_stored is not None and tf_stored["details"]["failure_kind"] == "lemma-violated"
+
+    # 6. Lint the v0.13.0 store -> clean (exit 0).
+    lint_c, lint_o, lint_e = _run_cli(["lint", str(store_dir)])
+    assert lint_c == 0 and lint_e == "" and lint_o.strip() == "lint: ok"

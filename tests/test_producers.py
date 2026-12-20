@@ -1146,3 +1146,170 @@ def test_producers_lone_surrogate_and_non_object_jsonl_parse_error(
     out_arf = SeaRunFuzzProducer().run(probe_tool("sea-run"), b"G", [], sc_arf)
     assert out_arf.reading == "none"
     assert out_arf.reason == "parse-error"
+
+
+def test_sea_vc_v013_uf_and_axiom_classifications(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    bin_dir = tmp_path / "bin_v013"
+    bin_dir.mkdir()
+    scratch = tmp_path / "scratch_v013"
+    scratch.mkdir()
+    monkeypatch.setenv("SEA_BIN", str(bin_dir))
+    prod = SeaVcProducer()
+
+    # 1. rc == 10 with uf-unconfirmed -> reason="uf-unconfirmed" and uf_cex stored in details.
+    _make_mock_sea_vc(
+        bin_dir,
+        """
+print(json.dumps({"kind": "replay", "status": "assert-failed"}))
+print(json.dumps({"kind": "validate", "checked": 4, "mismatches": 0, "dontcare": 0}))
+print(json.dumps({"kind": "uf-cex", "diffs": 1, "status": "halted", "value": "unconfirmed"}))
+print(json.dumps({"kind": "result", "value": "unknown", "reason": "uf-unconfirmed"}))
+sys.exit(10)
+""",
+    )
+    out = prod.run(probe_tool("sea-vc"), b"G", ["--lower", "--fp-math=uf"], scratch)
+    assert (out.reading, out.reason, out.details["status"]) == (
+        "none",
+        "uf-unconfirmed",
+        "unknown",
+    )
+    assert out.details["uf_cex"] == {
+        "kind": "uf-cex",
+        "diffs": 1,
+        "status": "halted",
+        "value": "unconfirmed",
+    }
+    validate_canonical_value(out.details)
+
+    # rc == 10 with uf-cex=unconfirmed alone (no result.reason) still -> reason="uf-unconfirmed".
+    _make_mock_sea_vc(
+        bin_dir,
+        """
+print(json.dumps({"kind": "uf-cex", "value": "unconfirmed"}))
+print(json.dumps({"kind": "result", "value": "unknown"}))
+sys.exit(10)
+""",
+    )
+    out = prod.run(probe_tool("sea-vc"), b"G", ["--lower", "--fp-math=uf"], scratch)
+    assert (out.reading, out.reason, out.details["status"]) == (
+        "none",
+        "uf-unconfirmed",
+        "unknown",
+    )
+
+    # rc == 10 with empty records / summary-cex -> still "summary-cex".
+    _make_mock_sea_vc(bin_dir, "sys.exit(10)")
+    out = prod.run(probe_tool("sea-vc"), b"G", [], scratch)
+    assert (out.reading, out.reason, out.details["status"]) == ("none", "summary-cex", "unknown")
+
+    _make_mock_sea_vc(
+        bin_dir,
+        'print(json.dumps({"kind": "summary-cex", "loops": 1}))\nsys.exit(10)',
+    )
+    out = prod.run(probe_tool("sea-vc"), b"G", [], scratch)
+    assert (out.reading, out.reason, out.details["status"]) == ("none", "summary-cex", "unknown")
+
+    # 2. rc == 4 with result.reason == "uf-axiom-violated" -> preserves uf-axiom-violated.
+    _make_mock_sea_vc(
+        bin_dir,
+        """
+print(json.dumps({"kind": "result", "value": "unknown", "reason": "uf-axiom-violated"}))
+sys.exit(4)
+""",
+    )
+    out = prod.run(probe_tool("sea-vc"), b"G", ["--lower", "--fp-math=uf"], scratch)
+    assert (out.reading, out.reason, out.details["status"]) == (
+        "none",
+        "uf-axiom-violated",
+        "inconclusive",
+    )
+
+    # rc == 4 without result.reason -> "inconclusive".
+    _make_mock_sea_vc(bin_dir, "sys.exit(4)")
+    out = prod.run(probe_tool("sea-vc"), b"G", [], scratch)
+    assert (out.reading, out.reason, out.details["status"]) == (
+        "none",
+        "inconclusive",
+        "inconclusive",
+    )
+
+    # 3. rc == 0 confirmed sat with uf-cex=model -> claim-fails under ("uf-model",).
+    _make_mock_sea_vc(
+        bin_dir,
+        """
+print(json.dumps({"kind": "replay", "status": "assert-failed"}))
+print(json.dumps({"kind": "validate", "checked": 4, "mismatches": 0, "dontcare": 0}))
+print(json.dumps({"kind": "uf-cex", "value": "model", "model_only": "f"}))
+print(json.dumps({"kind": "result", "value": "sat"}))
+""",
+    )
+    out = prod.run(probe_tool("sea-vc"), b"G", ["--lower"], scratch)
+    assert (out.reading, out.reason, out.under, out.details["status"]) == (
+        "claim-fails",
+        None,
+        ("uf-model",),
+        "sat",
+    )
+    assert out.details["uf_cex"] == {
+        "kind": "uf-cex",
+        "value": "model",
+        "model_only": "f",
+    }
+    validate_canonical_value(out.details)
+
+    # 4. rc == 0 confirmed sat with uf-cex=confirmed and table=<op> -> under ("uf-model",).
+    _make_mock_sea_vc(
+        bin_dir,
+        """
+print(json.dumps({"kind": "replay", "status": "assert-failed"}))
+print(json.dumps({"kind": "validate", "checked": 4, "mismatches": 0, "dontcare": 0}))
+print(json.dumps({
+    "kind": "uf-cex",
+    "value": "confirmed",
+    "path": "same",
+    "table": "sea.fp.rsqrt.f32.rne.ulp1",
+}))
+print(json.dumps({"kind": "result", "value": "sat"}))
+""",
+    )
+    out = prod.run(probe_tool("sea-vc"), b"G", ["--lower", "--fp-math=uf"], scratch)
+    assert (out.reading, out.reason, out.under) == ("claim-fails", None, ("uf-model",))
+    assert out.details["uf_cex"]["table"] == "sea.fp.rsqrt.f32.rne.ulp1"
+
+    # 5. rc == 0 confirmed sat with uf-cex=confirmed (no table/model_only) -> under ().
+    _make_mock_sea_vc(
+        bin_dir,
+        """
+print(json.dumps({"kind": "replay", "status": "assert-failed"}))
+print(json.dumps({"kind": "validate", "checked": 4, "mismatches": 0, "dontcare": 0}))
+print(json.dumps({"kind": "uf-cex", "value": "confirmed", "path": "same"}))
+print(json.dumps({"kind": "result", "value": "sat"}))
+""",
+    )
+    out = prod.run(probe_tool("sea-vc"), b"G", ["--lower", "--fp-math=uf"], scratch)
+    assert (out.reading, out.reason, out.under) == ("claim-fails", None, ())
+    assert out.details["uf_cex"] == {"kind": "uf-cex", "value": "confirmed", "path": "same"}
+
+    # 6. --split-asserts part with result="sat", uf="model" -> claim-fails under ("uf-model",).
+    _make_mock_sea_vc(
+        bin_dir,
+        """
+print(
+    json.dumps(
+        {
+            "kind": "split-asserts.part",
+            "part": 0,
+            "result": "sat",
+            "status": 0,
+            "uf": "model",
+        }
+    )
+)
+print(json.dumps({"kind": "split-verdict", "result": "sat"}))
+print(json.dumps({"kind": "result", "value": "sat"}))
+""",
+    )
+    out = prod.run(probe_tool("sea-vc"), b"G", ["--lower", "--split-asserts"], scratch)
+    assert (out.reading, out.reason, out.under) == ("claim-fails", None, ("uf-model",))
